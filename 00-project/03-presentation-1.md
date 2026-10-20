@@ -136,7 +136,6 @@ The researcher wants to:
 
 <!-- @col-break -->
 
-<!-- @reveal 1 -->
 ### Out of scope
 
 - Chemical measurement of pheromone
@@ -144,8 +143,6 @@ The researcher wants to:
 - 3D reconstruction
 - Physical marking of ants
 - Building a swarm-intelligence model
-
-<!-- @reveal end -->
 
 <!-- @columns -->
 
