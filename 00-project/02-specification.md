@@ -135,9 +135,10 @@ flowchart LR
 
 ### Technology direction
 
-| Area | Candidate technology / approach | Reason for consideration | Open question / risk |
-| --- | --- | --- | --- |
-| | | | |
+| Area                                      | Candidate technology / approach                                                                                                                            | Reason for consideration                                                                                                                                        | Open question / risk                                                                                                      |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Calculation method of pheromone intensity | Reverse implementation of ACO (Ant Colony   Optimization) Dorigo algorithm **τ ← (1 − ρ) · τ + Δτ** where τ equals to the pheromone intensity of the grid. | ACO algrorithms are very efficient in predicting ant colony behaviour, reverse implementation of it would give us a good estimation of the pheromone intensity. | The routes that are busier decay faster according to the formula which would make it harder for busier routes to survive. |
+|                                           |                                                                                                                                                            |                                                                                                                                                                 |                                                                                                                           |
 
 ### Initial architecture sketch
 
