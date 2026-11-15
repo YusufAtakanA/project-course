@@ -119,8 +119,8 @@ flowchart LR
 
 | Question / risk                                                                                         | Impact                                                              | Owner   | Resolution / decision                                                                                                    |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| How are observed routes turned into relative pheromone intensity, and should older passages count less? | The estimate depends on this rule and cannot be checked chemically. | Student | The rule will be defined in the technical specification.                                                                 |
-| How is the path of an ant predicted from the estimated trails, and how far ahead?                       | Decides how useful the prediction is and how it is checked.         | Student | The method will be defined in the technical specification.                                                               |
+| How are observed routes turned into relative pheromone intensity, and should older passages count less? | The estimate depends on this rule and cannot be checked chemically. | Student | Defined in section 8: passages counted on a grid, with ACO-style evaporation. Grid width and evaporation rate are set by experiments. |
+| How is the path of an ant predicted from the estimated trails, and how far ahead?                       | Decides how useful the prediction is and how it is checked.         | Student | Candidate in section 8. The prediction horizon is set by experiments. |
 | Does cleaning with 70% ethanol remove the existing trails, and does it disturb the ants?                | The zero-pheromone start of each session depends on it.             | Student | Clean with the ants off the surface and let it dry before recording. Confirm the cleaning procedure with the supervisor. |
 | Ants cross, cluster, and hide. Can individual identity be kept reliably?                                | Identity errors create wrong trajectories.                          | Student | End uncertain trajectories instead of guessing; measure identity switches against reference recordings.                  |
 | Which observation conditions are compared?                                                              | Decides what the reliability results cover.                         | Student | Candidates: lighting, background, ant density, and occlusion. Agree on the list with the supervisor before recording.    |
@@ -133,12 +133,45 @@ flowchart LR
 
 ### Proposed solution
 
+Tracking produces one trajectory per virtual ID: positions with timestamps on the common 2D map of the ant farm. The pheromone trail estimate is calculated from these trajectories on a grid.
+
+**1. Grid.** The 2D map is divided into square cells of width *w*. **The width of the grid will be decided based on experiments:** maps are built from the same pilot recordings with several widths, and the width that separates neighbouring routes without splitting one route into several is kept fixed for the final evaluation.
+
+**2. Count passages, not time spent standing.** A passage is counted when two consecutive positions of one trajectory lie in different cells; it is added to the cell entered. The first position of a trajectory is not a passage, so an ant that is lost and found again, or is already there when recording starts, adds nothing until it moves into another cell.
+
+- Trail pheromone is laid in brief, separate marks during trips (Czaczkes et al. 2013, 2024).
+- A standing ant is not strengthening the trail. Its presence at most leaves passive footprint hydrocarbons, which are a different chemical from trail pheromone (Lenoir et al. 2009).
+
+**3. Calculation formula.** At each time step Δt (fixed for the whole analysis, for example one video frame), every cell *c* is updated with the pheromone update rule of Ant Colony Optimization (Dorigo et al. 1996). It is used in reverse: the deposits come from observed passages instead of simulated ants.
+
+$$\tau_c(t + \Delta t) = (1 - \rho)\,\tau_c(t) + \Delta\tau_c(t)$$
+
+| Symbol | Meaning |
+| --- | --- |
+| τ<sub>c</sub>(t) | Estimated relative pheromone intensity of cell *c* at time *t* |
+| Δτ<sub>c</sub>(t) | Number of passages into cell *c* during the time step (one unit per passage; the scale is relative) |
+| ρ | Evaporation: the fraction of τ lost per time step (0 ≤ ρ < 1; ρ = 0 is the no-evaporation variant). Dorigo et al. (1996) write the same rule with ρ as the fraction kept. |
+| t<sub>½</sub> | Trail half-life: the time after which τ halves when no ant passes. ρ = 1 − 2<sup>−Δt / t½</sup>. It is unknown for our ants and surface, so t<sub>½</sub> is set in pilot experiments and ρ is calculated from it. |
+| τ<sub>c</sub>(0) = 0 | Every session starts at zero because the surface is cleaned with 70% ethanol (section 4). |
+
+Evaporation removes the same fraction from every cell. A busier cell loses more in absolute terms but also gains more passages: with steady traffic, a cell settles at τ ≈ Δτ / ρ, proportional to its passage rate. The busiest routes therefore stay the strongest.
+
+**4. Rules from the functional specification applied to the calculation.**
+
+- An ant seen by two cameras at the same time is merged first, so it adds one passage.
+- Cells and periods that no camera observed are marked as missing data. During a gap no passages are added but τ keeps evaporating; after the gap the estimate is marked partial (it may be too low), because the passages during the gap are unknown.
+- A lost ant's trajectory ends; no passages are added for the part that was not seen.
+- Predicted paths never add passages.
+
+**5. Path prediction (candidate).** From the ant's current cell, the predicted next cell is the neighbouring cell ahead of the ant with the highest τ, using only τ up to the selected time. Cells with missing data are never chosen. The step is repeated up to the prediction horizon; if no cell ahead has τ above zero, the prediction stops there. The horizon is set in pilot experiments.
+
 ### Technology direction
 
-| Area                                      | Candidate technology / approach                                                                                                                            | Reason for consideration                                                                                                                                        | Open question / risk                                                                                                      |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Calculation method of pheromone intensity | Reverse implementation of ACO (Ant Colony   Optimization) Dorigo algorithm **τ ← (1 − ρ) · τ + Δτ** where τ equals to the pheromone intensity of the grid. | ACO algrorithms are very efficient in predicting ant colony behaviour, reverse implementation of it would give us a good estimation of the pheromone intensity. | The routes that are busier decay faster according to the formula which would make it harder for busier routes to survive. |
-|                                           |                                                                                                                                                            |                                                                                                                                                                 |                                                                                                                           |
+| Area | Candidate technology / approach | Reason for consideration | Open question / risk |
+| --- | --- | --- | --- |
+| Calculation of pheromone intensity | Reverse use of the ACO pheromone update (Dorigo et al. 1996): **τ ← (1 − ρ) · τ + Δτ** for each grid cell, where Δτ is the number of observed passages. | A simple, widely used deposit-and-evaporation rule; it does not need permanent ant identities. | The half-life is unknown for our ants and surface and is set in pilot experiments. One unit per passage is a simplification: real ants lay more close to food and less when crowded (Czaczkes et al. 2013, 2024). |
+| Spatial grid | Square cells of width *w* over the common 2D map. | Turns trajectories into counts that can be compared between areas and over time. | The width of the grid will be decided based on experiments. |
+| Path prediction (candidate) | Move step by step to the neighbouring cell ahead of the ant with the highest τ. | Uses the same intensity map and gives the same path on every run. | Ants also use route memory, so pheromone alone will not explain every choice. |
 
 ### Initial architecture sketch
 
@@ -146,4 +179,13 @@ flowchart LR
 
 | Risk / assumption | Validation planned for semester 2 | Fallback approach |
 | --- | --- | --- |
-| | | |
+| Border jitter: an ant standing near a cell border flickers between two cells and creates false passages. | Count passages on pilot clips automatically and by hand, and compare. | Count an entry only after the ant has moved a minimum distance since its last counted entry. |
+| The trail half-life is unknown. | Build maps with several half-lives and check which one best matches where the next passages happen. | Report a no-evaporation and an evaporation variant side by side, as in Perna et al. (2012). |
+
+### References
+
+- Czaczkes, T. J., Grüter, C., & Ratnieks, F. L. W. (2013). Negative feedback in ants: crowding results in less trail pheromone deposition. *Journal of the Royal Society Interface*, 10(81), 20121009. https://doi.org/10.1098/rsif.2012.1009
+- Czaczkes, T. J., Olivera-Rodriguez, F.-J., & Poissonnier, L.-A. (2024). Ants (*Lasius niger*) deposit more pheromone close to food sources and further from the nest but do not attempt to update erroneous pheromone trails. *Insectes Sociaux*, 71(4), 367–376. https://doi.org/10.1007/s00040-024-00995-y
+- Dorigo, M., Maniezzo, V., & Colorni, A. (1996). Ant system: optimization by a colony of cooperating agents. *IEEE Transactions on Systems, Man, and Cybernetics, Part B*, 26(1), 29–41. https://doi.org/10.1109/3477.484436
+- Lenoir, A., Depickère, S., Devers, S., Christidès, J.-P., & Detrain, C. (2009). Hydrocarbons in the ant *Lasius niger*: from the cuticle to the nest and home range marking. *Journal of Chemical Ecology*, 35(8), 913–921. https://doi.org/10.1007/s10886-009-9669-6
+- Perna, A., Granovskiy, B., Garnier, S., Nicolis, S. C., Labédan, M., Theraulaz, G., Fourcassié, V., & Sumpter, D. J. T. (2012). Individual rules for trail pattern formation in Argentine ants (*Linepithema humile*). *PLoS Computational Biology*, 8(7), e1002592. https://doi.org/10.1371/journal.pcbi.1002592
