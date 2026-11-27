@@ -12,8 +12,8 @@ Ants reinforce frequently used routes with pheromone signals, and this is centra
 ## Objectives
 - **Primary objective:** Identify and track individual ants over time, reconstruct their movement trajectories, and use the observed routes to estimate the spatial distribution and relative intensity of pheromone trails.
 - **Target users / stakeholders:** Researchers studying ant behavior and swarm intelligence.
-- **Measurable success criteria:** Using multi-camera recordings of the ant farm, the system saves a trajectory for each tracked ant, shows the frequently used pathways and an estimated pheromone trail map, predicts the path of a selected ant from the estimated trails, and reports the tracking accuracy and computational efficiency of two alternative approaches under different observation conditions.
-- **Constraints:** Real ants in a controlled ant farm; multi-camera observation in 2D; pheromone trails are estimated from movement, not measured chemically; the surface the ants walk on is cleaned with 70% ethanol before each observation session, and each session is assumed to start with no pheromone trails.
+- **Measurable success criteria:** Using multi-camera recordings of the ant farm, the system saves a trajectory for each tracked ant, shows the frequently used pathways, whether a path to the food forms and how ants use it, and an estimated pheromone trail map, predicts the path of a selected ant from the estimated trails, and reports the tracking accuracy and computational efficiency of three alternative approaches under different observation conditions.
+- **Constraints:** Real ants in a controlled ant farm; multi-camera observation in 2D; pheromone trails are estimated from movement, not measured chemically; the paper floor the ants walk on is replaced before each observation session, and each session is assumed to start with no pheromone trails.
 
 ## Scope
 
