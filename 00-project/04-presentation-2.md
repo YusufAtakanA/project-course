@@ -383,6 +383,41 @@ $$
 
 ---
 
+<!-- @slide First test -->
+<!-- @layout ABB -->
+<!-- @slide-gradient right zinc-950 -> teal-950 -->
+
+### First test: DeepLabCut
+
+<!-- @set-align left -->
+<!-- @set-scale 85% -->
+
+- Public ANTS video: 10 ants, 1080p
+- Trained on sequences 1–4, tested on unseen sequence 5
+
+<!-- @reveal 1 -->
+- Found **98.6%** of the ants; **98.8%** correct
+
+<!-- @reveal 2 -->
+- MOTA **0.97**, IDF1 **0.98**
+
+<!-- @reveal 3 -->
+- **14.7** frames/s on the laptop GPU
+
+<!-- @reveal end -->
+
+<!-- @note -->
+> **Green ring:** the hand-labelled ant. **Red:** DeepLabCut's track with a 1 s trail. **Caveats:** an easy scene (white dish, large ants); one point per ant, because the public labels are boxes, so no body direction yet; DeepLabCut's own tracker was told there are 10 ants, which an open arena cannot know. With 2 × 4K cameras and tiles, processing will be slower than real time; that is measured in semester 2. **Fixes needed:** 6 data-loading workers (GPU from 1% to 92% busy) and a box size for the one-point tracker.
+
+***
+
+<!-- @bg teal-950/30 -->
+<!-- @contain -->
+
+![DeepLabCut tracking ten ants: green rings are the labelled ants, red dots and trails are DeepLabCut's tracks](images/deeplabcut-test.webp)
+
+---
+
 <!-- @slide Semester-2 plan -->
 <!-- @slide-gradient down zinc-950 -> teal-950 -->
 
