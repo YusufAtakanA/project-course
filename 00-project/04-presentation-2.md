@@ -73,9 +73,6 @@ Project ID: 2026-ST-04
 
 - One role: the **Researcher**
 - Four views: Recordings, Tracking, Trail map, Comparison
-- **17** requirements: 15 Must, 2 Should
-- Each one has Given / When / Then criteria
-- 4 non-functional requirements
 
 <!-- @col-break -->
 
