@@ -39,7 +39,7 @@ Project ID: 2026-ST-04
 <!-- @set-align left -->
 <!-- @set-width 75% -->
 
-- **Supervisor consultation:** four new questions about the path to the food.
+- **Four new questions** about the path to the food.
 
 <!-- @reveal 1 -->
 - **Species:** *Messor structor*, a seed-harvesting ant, in an open arena with one seed pile.
@@ -48,7 +48,7 @@ Project ID: 2026-ST-04
 - **Zero start:** a fresh paper floor before every session, instead of ethanol.
 
 <!-- @reveal 3 -->
-- **Deposit rule:** passages closer to the food count more, agreed with the supervisor.
+- **Deposit rule:** passages closer to the food count more.
 
 <!-- @reveal 4 -->
 - **Three** tracking approaches are compared instead of two.
@@ -94,11 +94,11 @@ Project ID: 2026-ST-04
 
 ---
 
-<!-- @slide Supervisor questions -->
+<!-- @slide Path questions -->
 <!-- @layout AB -->
 <!-- @slide-gradient right zinc-950 -> teal-950 -->
 
-### The supervisor's questions
+### Questions about the path
 
 <!-- @set-align left -->
 
@@ -434,7 +434,7 @@ $$
 | 13–14 | Streamlit app, final test recordings, report | Final results |
 
 <!-- @note -->
-> **Why this order:** the colony hibernates from about late November to February, so the first weeks use public datasets. Pilot recordings start in March.
+> **Why this order:** The colony should be enough big and active in order to conduct our research, for that we need the weather to get warmer or in worst case scenario we have to use heating mat.
 
 ---
 
@@ -463,12 +463,8 @@ $$
 <!-- @set-align left -->
 <!-- @set-width 75% -->
 
-- Confirm with the supervisor: "no narrow path" as a valid result, the paper floor procedure, the observation conditions.
-
+- To confirm: "no narrow path" as a valid result, the paper floor procedure, the observation conditions.
 <!-- @reveal 1 -->
-- Ask the seller where the colony comes from: *M. structor* or *M. ibericus*.
-
-<!-- @reveal 2 -->
 - Start semester 2 with approach A on the public datasets.
 
 <!-- @reveal end -->
